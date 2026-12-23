@@ -11,6 +11,9 @@ highlights:
   - "Markdown一括変換"
 order: 20
 tier: "B"
+summary: "複数のNotion DBをまとめてMarkdownに書き出す"
+role: "設計・実装"
+status: "構築済み（2026年6月時点）"
 ---
 
 ## 解決した課題

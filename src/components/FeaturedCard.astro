@@ -1,108 +1,89 @@
 ---
 import type { Project } from '../data/projects';
-import TierBadge from './TierBadge.astro';
+import { diagrams } from '../data/diagrams';
 
 interface Props {
   project: Project;
 }
 
 const { project } = Astro.props;
-const detailUrl = `/portfolio/projects/${project.slug}`;
+const steps = diagrams[project.slug].mini;
 ---
 
-<a href={detailUrl} class="featured-link">
-  <article class="featured-card">
-    <div class="featured-top">
-      <TierBadge tier={project.tier} />
-      {project.outcome && <span class="featured-outcome">{project.outcome}</span>}
-    </div>
-    <h3 class="featured-title">{project.title}</h3>
-    <p class="featured-description">{project.description}</p>
-    <p class="featured-techstack">
-      {project.techStack.map((t) => <span class="tech-item">{t}</span>)}
-    </p>
-    <p class="featured-more">詳細を見る →</p>
-  </article>
-</a>
+<li class="featured" data-group={project.group}>
+  <h3><a href={project.url}>{project.title}</a></h3>
+  <p class="summary">{project.summary}</p>
+  <ol aria-label="工程">
+    {steps.map((s) => <li class:list={[{ human: s.human }]}>{s.label}</li>)}
+  </ol>
+  <p class="meta tech">
+    <span>{project.techStack.slice(0, 3).join(' / ')}</span>
+    <time>{project.when}</time>
+  </p>
+</li>
 
 <style>
-  .featured-link {
-    text-decoration: none;
-    display: block;
-    height: 100%;
-  }
-
-  .featured-link:hover {
-    text-decoration: none;
-  }
-
-  .featured-card {
-    height: 100%;
+  .featured {
+    position: relative;
     display: flex;
     flex-direction: column;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-top: 3px solid var(--color-accent);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-    box-shadow: var(--shadow-md);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
+    padding: 1.75rem 1.75rem 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
   }
+  .featured[hidden] { display: none; }
+  .featured:hover { border-color: var(--koke); }
+  h3 { font-family: var(--display); font-size: 1.375rem; line-height: 1.5; }
+  h3 a { color: var(--ishi); text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+  .featured:hover h3 a { color: var(--koke); }
+  h3 a:focus-visible { outline: none; }
+  h3 a:focus-visible::after { outline: 3px solid var(--ai); outline-offset: 2px; }
+  .summary { margin: 0.4rem 0 1.5rem; color: var(--ishi-soft); }
 
-  .featured-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lg);
+  /* 名刺サイトの Works と同じ、点と線の工程。塗った点＝人が関わる所 */
+  ol { display: flex; margin-top: auto; list-style: none; }
+  ol li {
+    position: relative;
+    flex: 1 1 0;
+    padding-top: 1.6rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    text-align: center;
+    word-break: auto-phrase;
   }
-
-  .featured-top {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    margin-bottom: var(--space-3);
+  ol li::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 0.25rem;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border: 2px solid var(--ishi);
+    border-radius: 50%;
+    background: var(--card);
   }
-
-  .featured-outcome {
-    font-family: var(--font-display);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--color-accent-strong);
+  ol li + li::after {
+    content: '';
+    position: absolute;
+    top: calc(0.25rem + 6px);
+    right: calc(50% + 7px);
+    width: calc(100% - 14px);
+    height: 2px;
+    background: var(--line-strong);
   }
+  ol li.human { font-weight: 700; color: var(--koke); }
+  ol li.human::before { border-color: var(--koke); background: var(--koke); }
 
-  .featured-title {
-    font-size: var(--text-lg);
-    color: var(--color-title);
-    font-weight: 700;
-    line-height: 1.4;
-    margin-bottom: var(--space-2);
-  }
+  .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 1.4rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+  time { flex: none; white-space: nowrap; }
 
-  .featured-description {
-    font-size: var(--text-sm);
-    color: var(--color-body);
-    margin-bottom: var(--space-4);
-    flex-grow: 1;
-  }
-
-  .featured-techstack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin-bottom: var(--space-3);
-  }
-
-  .tech-item {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    padding: 0.1rem 0.5rem;
-    border-radius: var(--radius-pill);
-  }
-
-  .featured-more {
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--color-accent);
+  @media (max-width: 760px) {
+    .featured { padding: 1.25rem 1.1rem 1rem; }
+    h3 { font-size: 1.25rem; }
+    ol li { font-size: 0.75rem; }
   }
 </style>

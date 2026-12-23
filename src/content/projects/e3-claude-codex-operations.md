@@ -11,6 +11,9 @@ highlights:
   - "並行AIの3モデル設計"
 order: 14
 tier: "B"
+summary: "つくるAIと確かめるAIを分ける、3つの運用の型"
+role: "運用設計"
+status: "設計済み（2026年3月時点）"
 ---
 
 ## 解決した課題

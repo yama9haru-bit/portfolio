@@ -1,87 +1,69 @@
+/* 静かな姉妹テーマ。名刺サイト「砂紋の庭」と同じ素材（砂・石・苔・藍）を、動きなしで使う。
+   苔＝つくったもの、藍＝参加したもの（と、学んでいること）。ほかの飾りには使わない。 */
 :root {
-  /* colors (light base) */
-  --color-title: #1A1A1A;
-  --color-body: #444444;
-  --color-accent: #1B5FAA;
-  --color-accent-strong: #14477F;
-  --color-accent-soft: rgba(27, 95, 170, 0.07);
-  --color-critical: #8B0000;
-  --color-muted: #666666;
-  --color-bg: #FFFFFF;
-  --color-bg-elevated: #F8F9FB;
-  --color-border: #E0E0E0;
+  --suna: #eff1ed;
+  --card: #ffffff;
+  --card-soft: #f7f8f6;
+  --line: #d6dbd5;
+  --line-strong: #7d8886;
+  --ishi: #11171b;
+  --ishi-soft: #465056;
+  --koke: #47600c;
+  --koke-pale: #eef3d8;
+  --ai: #1c3fb4;
+  --ai-pale: #e8eeff;
 
-  /* fonts */
-  --font-sans: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
-  --font-display: 'Space Grotesk', 'Noto Sans JP', sans-serif;
-
-  /* spacing scale */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-
-  /* type scale */
-  --text-xs: 0.75rem;
-  --text-sm: 0.85rem;
-  --text-base: 1rem;
-  --text-lg: 1.15rem;
-  --text-xl: 1.35rem;
-  --text-2xl: clamp(1.5rem, 3vw, 1.8rem);
-  --text-3xl: clamp(1.9rem, 4vw, 2.5rem);
-  --text-4xl: clamp(2.4rem, 6vw, 3.4rem);
-
-  /* radius */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-pill: 999px;
-
-  /* elevation */
-  --shadow-sm: 0 1px 3px rgba(16, 32, 54, 0.06);
-  --shadow-md: 0 4px 14px rgba(16, 32, 54, 0.1);
-  --shadow-lg: 0 10px 30px rgba(16, 32, 54, 0.14);
-
-  --transition-base: 180ms ease;
+  --display: 'Kaisei Tokumin', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --body: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  --mono: 'IBM Plex Mono', 'SFMono-Regular', Menlo, 'Zen Kaku Gothic New', monospace;
 }
 
-/* Dark token re-binding: applies only inside the hero subtree.
-   Same variable names, so components need no dark-specific branching. */
-.hero-dark {
-  --color-title: #F5F7FA;
-  --color-body: #C7CDD6;
-  --color-muted: #8B94A3;
-  --color-accent: #5B9BD8;
-  --color-accent-strong: #7FB3E3;
-  --color-accent-soft: rgba(91, 155, 216, 0.14);
-  --color-bg: #0B0E14;
-  --color-bg-elevated: #151A24;
-  --color-border: rgba(255, 255, 255, 0.12);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 0 24px rgba(91, 155, 216, 0.18);
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
 
 body {
-  font-family: var(--font-sans);
-  color: var(--color-body);
-  background: var(--color-bg);
-  line-height: 1.7;
+  font-family: var(--body);
   font-size: 16px;
+  line-height: 1.8;
+  color: var(--ishi);
+  background: var(--suna);
+  overflow-wrap: anywhere;
+  line-break: strict;
 }
 
-h1, h2, h3, h4, h5, h6 { color: var(--color-title); font-weight: 700; }
-h1 { font-size: 1.8rem; }
-h2 { font-size: 1.3rem; }
-h3 { font-size: 1.1rem; }
+h1, h2, h3 { line-height: 1.45; font-weight: 700; text-wrap: balance; word-break: auto-phrase; }
 
-a { color: var(--color-accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
+p, li, dd { text-wrap: pretty; }
 
-.container { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+.page-title { font-family: var(--display); font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem); }
+.section-title { font-family: var(--display); font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem); }
+.lead { max-width: 42em; margin-top: 0.75rem; color: var(--ishi-soft); }
+
+a { color: var(--koke); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+a:hover { color: var(--ishi); }
+:focus-visible { outline: 3px solid var(--ai); outline-offset: 3px; border-radius: 4px; }
+
+.container { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: 1.25rem; }
+main.container { padding-block: 3rem 5rem; }
+
+.tech { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.6; color: var(--ishi-soft); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.5rem 1.4rem;
+  border: 1px solid var(--ishi);
+  border-radius: 8px;
+  background: var(--ishi);
+  color: var(--suna);
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn:hover { background: var(--koke); border-color: var(--koke); color: #fff; }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+@media (max-width: 640px) {
+  main.container { padding-block: 2rem 3.5rem; }
+}

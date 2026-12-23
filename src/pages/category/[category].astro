@@ -1,74 +1,42 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-import CategoryNav from '../../components/CategoryNav.astro';
-import { categories, categorySlugs, slugToCategory } from '../../data/categories';
-import type { Project } from '../../data/projects';
+import ProjectList from '../../components/ProjectList.astro';
+import { categories, categorySlugs, groupOf, type Category } from '../../data/categories';
+import { getProjects } from '../../data/projects';
 
-export async function getStaticPaths() {
-  return categories.map((cat) => ({
-    params: { category: categorySlugs[cat] },
-  }));
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { category: categorySlugs[category] }, props: { category } }));
 }
 
-const { category: slug } = Astro.params;
-const category = slugToCategory[slug!] ?? slug!;
-
-const entries = await getCollection('projects');
-const filtered = entries
-  .filter((entry) => entry.data.category === category)
-  .sort((a, b) => a.data.order - b.data.order);
-
-function toProject(entry: CollectionEntry<'projects'>): Project {
-  return {
-    id: entry.id,
-    slug: entry.id.replace(/\.md$/, ''),
-    title: entry.data.title,
-    category: entry.data.category,
-    date: entry.data.date,
-    techStack: entry.data.techStack,
-    description: entry.data.description,
-    clientValue: entry.data.clientValue,
-    highlights: entry.data.highlights,
-    outcome: entry.data.outcome,
-    tier: entry.data.tier,
-  };
-}
+const { category } = Astro.props as { category: Category };
+const projects = (await getProjects()).filter((p) => p.category === category);
+const group = groupOf(category);
+const others = categories.filter((c) => c !== category);
 ---
 
-<Base title={`${category} - Haruto Yamao`}>
-  <CategoryNav activeCategory={category} />
+<Base
+  title={`${category}の作品`}
+  description={`山尾陽飛の作品のうち「${category}」の${projects.length}件：${projects.map((p) => p.title).join('、')}`}
+  current="works"
+>
+  <a class="text-link" href={`/portfolio/?type=${group.id}#works`}>← 作品一覧</a>
+  <h1 class="page-title">{category}</h1>
+  <p class="count">{projects.length}件</p>
 
-  <section>
-    <h2 class="category-title">{category}</h2>
-    <div class="project-grid">
-      {filtered.map((entry) => (
-        <ProjectCard project={toProject(entry)} />
-      ))}
-    </div>
-  </section>
+  <ProjectList projects={projects} />
+
+  <nav class="others" aria-labelledby="others-title">
+    <h2 id="others-title">ほかの分野</h2>
+    <ul>
+      {others.map((c) => <li><a href={`/portfolio/category/${categorySlugs[c]}/`}>{c}</a></li>)}
+    </ul>
+  </nav>
 </Base>
 
 <style>
-  .category-title {
-    font-size: var(--text-xl);
-    color: var(--color-title);
-    font-weight: 700;
-    margin-bottom: var(--space-4);
-    padding-bottom: var(--space-2);
-    border-bottom: 2px solid var(--color-accent);
-  }
-
-  .project-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-5);
-  }
-
-  @media (max-width: 768px) {
-    .project-grid {
-      grid-template-columns: 1fr;
-    }
-  }
+  .count { margin: 0.25rem 0 1.5rem; color: var(--ishi-soft); }
+  .others { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .others h2 { font-size: 1rem; color: var(--ishi-soft); }
+  .others ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; list-style: none; }
+  .others a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

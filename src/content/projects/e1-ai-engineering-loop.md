@@ -9,9 +9,12 @@ highlights:
   - "4層アーキテクチャ設計"
   - "Anthropic multi-agent設計原則の取り入れ"
   - "OpenHands Verification Stack参照"
-outcome: "401行の設計資料"
 order: 12
-tier: "A"
+tier: "B"
+summary: "計画・実装・検証・公開の4層で品質を守る設計"
+role: "設計・執筆"
+status: "設計資料として完成（2026年6月）"
+deliverable: "設計資料（401行）"
 ---
 
 ## 解決した課題
@@ -28,7 +31,7 @@ AIエージェント環境において、コード生成は安価になった一
 
 ## 実装内容
 
-AIエージェント環境における「ガチガチのengineering」のための仕組みを4層構造で設計した。
+AIエージェントが書いたコードの品質を守る仕組みを、4層構造で設計した。
 
 **Layer 0 PLAN (writing-plans)**: 実装前に計画を文書化する層。要件定義・タスク分解・リスク評価を構造化し、エージェントが実装前に全体像を把握する。
 
@@ -42,9 +45,9 @@ AIエージェント環境における「ガチガチのengineering」のため�
 
 Anthropic multi-agent設計原則を取り入れ、Orchestrator-Workerパターンを採用。Agent=LLMが自律的にツールを使うループとして定義し、Token usageが性能の80%を説明するという知見を設計に反映した。
 
-## 成果・効果
+## 成果物
 
-- 401行の設計資料として、AI開発の品質担保のための工程体系を体系化
+- AI開発の品質を守る工程を、401行の設計資料にまとめた
 - Plan→Implement→Verify→Shipの4層パイプラインで、各工程の責任を明確化
 - Anthropic multi-agent設計原則の取り入れにより、Orchestrator-Workerパターンを実装
 - OpenHands Verification Stackの参照により、verification層の設計根拠を確保

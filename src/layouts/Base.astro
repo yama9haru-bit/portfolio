@@ -1,11 +1,31 @@
 ---
 import '../styles/global.css';
+import { CARD_SITE, GITHUB, mailto } from '../data/profile';
 
 interface Props {
   title?: string;
+  description?: string;
+  /** ヘッダーで現在地として示す項目 */
+  current?: 'works' | 'services' | 'participation' | 'about';
 }
 
-const { title = 'Haruto Yamao - AI × Automation Engineer' } = Astro.props;
+const {
+  title,
+  description = '山尾陽飛（Haruto Yamao）の作品と技術。業務の自動化、AIエージェント、アプリを、設計・技術・人が確かめる所まで含めて紹介しています。',
+  current,
+} = Astro.props;
+
+const siteName = '山尾陽飛の作品と技術';
+const fullTitle = title ? `${title} | 山尾陽飛` : '山尾陽飛（Haruto Yamao）| 作品と技術';
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+const image = new URL('/portfolio/og-portfolio.png', Astro.site).href;
+
+const nav = [
+  { id: 'works', label: '作品', href: '/portfolio/#works' },
+  { id: 'services', label: 'できること', href: '/portfolio/services/' },
+  { id: 'participation', label: '参加実績', href: '/portfolio/#participation' },
+  { id: 'about', label: 'プロフィール', href: '/portfolio/about/' },
+];
 ---
 
 <!doctype html>
@@ -14,125 +34,113 @@ const { title = 'Haruto Yamao - AI × Automation Engineer' } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg" />
+    <meta name="theme-color" content="#eff1ed" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="山尾 陽飛 作品と技術" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Kaisei+Tokumin:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
+    <a class="skip" href="#main">本文へ</a>
     <header class="site-header">
       <div class="container header-inner">
-        <h1 class="site-name">Haruto Yamao</h1>
-        <p class="tagline">AI × Automation Engineer</p>
-        <nav class="header-nav">
-          <a href="/portfolio/">Home</a>
-          <a href="/portfolio/about">About</a>
-          <a href="/portfolio/#participation">参加実績</a>
-          <a href="/portfolio/services">Services</a>
-          <a href="https://portfolio-site-beta-pink-87.vercel.app" target="_blank" rel="noopener noreferrer">Profile</a>
+        <a class="site-name" href="/portfolio/">山尾 陽飛<span>作品と技術</span></a>
+        <nav aria-label="サイト内">
+          <ul>
+            {nav.map((n) => (
+              <li>
+                <a href={n.href} aria-current={current === n.id ? 'true' : undefined}>{n.label}</a>
+              </li>
+            ))}
+            <li class="to-card"><a href={CARD_SITE}>名刺サイト ↗</a></li>
+          </ul>
         </nav>
       </div>
     </header>
 
-    <slot name="hero" />
-
-    <main class="container">
+    <main class="container" id="main">
       <slot />
     </main>
 
     <footer class="site-footer">
-      <div class="container">
-        <nav class="footer-links">
-          <a href="https://portfolio-site-beta-pink-87.vercel.app" target="_blank" rel="noopener noreferrer">Profile / About the Author</a>
-          <a href="https://github.com/yama9haru-bit" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="mailto:yama9haru@gmail.com">Email</a>
-        </nav>
-        <p>&copy; {new Date().getFullYear()} Haruto Yamao. All rights reserved.</p>
+      <div class="container footer-inner">
+        <p>&copy; {new Date().getFullYear()} Haruto Yamao</p>
+        <ul>
+          <li><a href={mailto('ご相談')}>メール</a></li>
+          <li><a href={GITHUB}>GitHub</a></li>
+          <li><a href={CARD_SITE}>名刺サイト ↗</a></li>
+        </ul>
       </div>
     </footer>
-
-    <style>
-      .site-header {
-        border-bottom: 1px solid var(--color-border);
-        padding-top: 0;
-        padding-bottom: 0;
-      }
-
-      .header-inner {
-        padding-top: 1.5rem;
-        padding-bottom: 1.5rem;
-      }
-
-      .site-name {
-        font-size: 1.8rem;
-        color: var(--color-title);
-        font-weight: 700;
-      }
-
-      .tagline {
-        font-size: 1rem;
-        color: var(--color-accent);
-        font-weight: 500;
-        margin-top: 0.25rem;
-      }
-
-      .header-nav {
-        flex-wrap: wrap;
-        margin-top: 0.75rem;
-        display: flex;
-        gap: 1.5rem;
-      }
-
-      .header-nav a {
-        font-size: 0.9rem;
-        color: var(--color-muted);
-        text-decoration: none;
-        font-weight: 500;
-      }
-
-      .header-nav a:hover {
-        color: var(--color-accent);
-        text-decoration: underline;
-      }
-
-      .site-footer {
-        border-top: 1px solid var(--color-border);
-        padding-top: 0;
-        padding-bottom: 0;
-      }
-
-      .site-footer .container {
-        padding-top: 1.5rem;
-        padding-bottom: 1.5rem;
-      }
-
-      .footer-links {
-        display: flex;
-        justify-content: center;
-        gap: 1.5rem;
-        margin-bottom: 0.75rem;
-      }
-
-      .footer-links a {
-        font-size: 0.85rem;
-        color: var(--color-muted);
-        text-decoration: none;
-        font-weight: 500;
-      }
-
-      .footer-links a:hover {
-        color: var(--color-accent);
-        text-decoration: underline;
-      }
-
-      .site-footer p {
-        font-size: 0.85rem;
-        color: var(--color-muted);
-        text-align: center;
-      }
-    </style>
   </body>
 </html>
+
+<style>
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; padding: 0.75rem 1rem; background: var(--card); z-index: 1; }
+
+  .site-header { border-bottom: 1px solid var(--line); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 72px; }
+  .site-name {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+    font-family: var(--display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ishi);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-name span { font-family: var(--body); font-size: 0.8125rem; font-weight: 400; color: var(--ishi-soft); }
+
+  ul { display: flex; list-style: none; }
+  nav a, .footer-inner a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--ishi-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav a:hover, .footer-inner a:hover { color: var(--koke); text-decoration: underline; }
+  nav a[aria-current] { color: var(--ishi); font-weight: 700; box-shadow: inset 0 -2px var(--koke); }
+  li:last-child a { padding-right: 0; }
+
+  .site-footer { border-top: 1px solid var(--line); }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; min-height: 88px; font-size: 0.875rem; color: var(--ishi-soft); }
+
+  @media (max-width: 760px) {
+    .header-inner { position: relative; flex-direction: column; align-items: stretch; gap: 0; padding-top: 0.5rem; }
+    .site-name { align-self: flex-start; min-height: 44px; padding-block: 0; align-items: center; gap: 0.5rem; }
+    nav ul { justify-content: space-between; margin-inline: -0.5rem; }
+    nav a { padding-inline: 0.5rem; font-size: 0.875rem; }
+    .to-card { position: absolute; top: 0.5rem; right: 1.25rem; }
+    .footer-inner { flex-direction: column; justify-content: center; padding-block: 1rem; }
+  }
+</style>

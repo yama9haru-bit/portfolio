@@ -10,9 +10,13 @@ highlights:
   - "GuardrailのAgent統合"
   - "Rate Limit重複登録の修正"
   - "セキュリティ強化"
-outcome: "GitHubリポジトリ化済み"
 order: 3
 tier: "A"
+summary: "チャットアプリの型・入力検査・回数制限を直した"
+role: "既存アプリの問題の洗い出しと修正"
+status: "5件の問題を修正済み（2026年6月時点）"
+linkNote: "リポジトリは非公開。詳細は相談時に共有"
+deliverable: "修正済みのソースコード（GitHubの非公開リポジトリで管理）"
 ---
 
 ## 解決した課題

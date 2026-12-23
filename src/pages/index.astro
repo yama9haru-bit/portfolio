@@ -1,177 +1,159 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
 import FeaturedCard from '../components/FeaturedCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import CategoryNav from '../components/CategoryNav.astro';
-import { projects } from '../data/projects';
-import { categories } from '../data/categories';
+import ProjectList from '../components/ProjectList.astro';
+import { getProjects } from '../data/projects';
+import { groups } from '../data/categories';
+import { affiliation } from '../data/profile';
 
-const valueProps = [
-  '業務自動化パイプライン設計・構築',
-  'AIエージェントのプロダクト組み込み',
-  '競合調査・市場分析によるDX戦略',
-  'コンテンツ生成・配信の全自動化',
-  'SaaS社内AI-DX（議事録インサイト抽出・リマインダーボット等）',
-  'AI-native営業システム（企画立案→相談→受注まで運用中）',
+const projects = await getProjects();
+const featured = projects.filter((p) => p.tier === 'S');
+const rest = projects.filter((p) => p.tier !== 'S');
+const filters = [
+  { id: 'all', label: 'すべて', count: projects.length },
+  ...groups.map((g) => ({ id: g.id, label: g.label, count: projects.filter((p) => p.group === g.id).length })),
 ];
 
 const participations = (await getCollection('participations')).sort((a, b) => b.data.date.localeCompare(a.data.date));
-
-const featured = projects.filter((p) => p.tier === 'S');
-
-const projectsByCategory = categories.map((cat) => ({
-  category: cat,
-  items: projects.filter((p) => p.category === cat),
-}));
 ---
 
-<Base>
-  <Hero slot="hero" projectCount={projects.length} />
+<Base current="works">
+  <section class="hero">
+    <div class="who">
+      <img src="/portfolio/avatar.jpg" width="72" height="72" alt="山尾陽飛の顔写真" />
+      <p><strong>山尾 陽飛</strong><span>{affiliation.split(/(?<=／) /).map((t) => <span class="ph">{t} </span>)}</span></p>
+    </div>
+    <h1>人が確かめる所を残して、<br />仕事を自動化する。</h1>
+    <p class="lead">
+      業務の自動化、AIエージェント、アプリをつくっています。ここには{projects.length}件の作品を、使った技術、設計の理由、人が確かめる所と一緒に載せています。
+    </p>
+    <p class="hero-links">
+      <a class="btn" href="#works">作品を見る</a>
+      <a class="text-link" href="/portfolio/services/">できること・相談</a>
+    </p>
+  </section>
 
-  <section class="featured-section" id="selected-works">
-    <p class="section-eyebrow">Selected Works</p>
-    <h2 class="section-title">主要実績</h2>
-    <div class="featured-grid">
-      {featured.map((project) => <FeaturedCard project={project} />)}
+  <section id="works" aria-labelledby="works-title">
+    <h2 class="section-title" id="works-title">作品</h2>
+
+    <div class="filters" role="group" aria-label="分野で絞り込む" hidden>
+      {filters.map((f) => (
+        <button type="button" data-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>
+          {f.label}<span>{f.count}</span>
+        </button>
+      ))}
+    </div>
+    <p class="sr-only" id="filter-status" role="status"></p>
+
+    <div data-block>
+      <h3 class="block-title">代表作</h3>
+      <ul class="featured-grid">
+        {featured.map((p) => <FeaturedCard project={p} />)}
+      </ul>
+    </div>
+
+    <div data-block>
+      <h3 class="block-title">そのほかの作品</h3>
+      <ProjectList projects={rest} />
     </div>
   </section>
 
-  <section class="value-section">
-    <h2>提供価値</h2>
-    <ol class="value-list">
-      {valueProps.map((v) => (
-        <li>{v}</li>
-      ))}
-    </ol>
-  </section>
-
-  <CategoryNav />
-
-  {projectsByCategory.map(({ category, items }) => (
-    items.length > 0 && (
-      <section class="category-section">
-        <h2>{category}</h2>
-        <div class="project-list">
-          {items.map((project) => <ProjectCard project={project} />)}
-        </div>
-      </section>
-    )
-  ))}
-
-  <section class="participation-section" id="participation" aria-labelledby="participation-title">
-    <p class="section-eyebrow">Participation</p>
+  <section class="participation" id="participation" aria-labelledby="participation-title">
     <h2 class="section-title" id="participation-title">参加実績</h2>
-    <div class="participation-grid">
+    <ul>
       {participations.map((entry) => (
-        <a class="participation-card" href={`/portfolio/participations/${entry.slug}/`}>
-          <div class="participation-meta"><span>ハッカソン参加</span><span>{entry.data.period}</span></div>
-          <h3>{entry.data.title}</h3>
+        <li>
+          <p class="when">ハッカソン参加<time>{entry.data.period}</time></p>
+          <h3><a href={`/portfolio/participations/${entry.slug}/`}>{entry.data.title}</a></h3>
           <p>{entry.data.description}</p>
-          <span class="participation-more">参加内容を見る →</span>
-        </a>
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
 </Base>
 
+<script is:inline>
+  // 絞り込み。隠す・出すだけで、動きはつけない。?type= で共有でき、戻ったときも同じ状態になる
+  (() => {
+    const bar = document.querySelector('.filters');
+    const buttons = [...bar.querySelectorAll('button')];
+    const items = [...document.querySelectorAll('#works [data-group]')];
+    const blocks = [...document.querySelectorAll('#works [data-block]')];
+    const status = document.getElementById('filter-status');
+    const apply = (type, announce) => {
+      const active = buttons.find((b) => b.dataset.filter === type) ?? buttons[0];
+      const id = active.dataset.filter;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === active));
+      for (const i of items) i.hidden = id !== 'all' && i.dataset.group !== id;
+      for (const b of blocks) b.hidden = !b.querySelector('[data-group]:not([hidden])');
+      if (announce) status.textContent = `${items.filter((i) => !i.hidden).length}件を表示しています`;
+      return id;
+    };
+    bar.hidden = false;
+    apply(new URLSearchParams(location.search).get('type'), false);
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const id = apply(b.dataset.filter, true);
+      history.replaceState(null, '', id === 'all' ? `${location.pathname}#works` : `${location.pathname}?type=${id}#works`);
+    });
+  })();
+</script>
+
 <style>
-  .participation-section {
-    margin-top: var(--space-8);
-    margin-bottom: var(--space-7);
-    padding-top: var(--space-7);
-    border-top: 1px solid var(--color-border);
-    scroll-margin-top: var(--space-6);
-  }
-  .participation-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
-  }
-  .participation-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-5);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-bg-elevated);
-    color: var(--color-body);
-    transition: border-color var(--transition-base);
-  }
-  .participation-card:hover { border-color: var(--color-accent); text-decoration: none; }
-  .participation-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
-  .participation-meta { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-muted); }
-  .participation-more { margin-top: auto; padding-top: var(--space-2); color: var(--color-accent); font-weight: 500; }
-  @media (max-width: 640px) { .participation-grid { grid-template-columns: 1fr; } }
+  .hero { padding-bottom: 3.5rem; }
+  .who { display: flex; align-items: center; gap: 1rem; }
+  .who img { border-radius: 50%; border: 1px solid var(--line); }
+  .who p { display: flex; flex-direction: column; line-height: 1.6; }
+  .who strong { font-family: var(--display); font-size: 1.125rem; }
+  .who .ph { display: inline-block; margin-right: 0.3em; }
+  .who p > span { font-size: 0.9375rem; color: var(--ishi-soft); }
+  h1 { margin-top: 1.5rem; font-family: var(--display); font-size: clamp(1.625rem, 0.9rem + 3.1vw, 3.125rem); line-height: 1.4; }
+  .lead { margin-top: 1rem; }
+  .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 1.5rem; }
 
-  .featured-section {
-    margin-bottom: var(--space-7);
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .filters[hidden] { display: none; }
+  .filters button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.55rem 0.95rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: transparent;
+    font: 700 0.9375rem/1.5 var(--body);
+    color: var(--ishi);
+    cursor: pointer;
   }
+  .filters button span { font-weight: 400; font-size: 0.8125rem; color: var(--ishi-soft); }
+  .filters button:hover { border-color: var(--koke); color: var(--koke); }
+  .filters button[aria-pressed='true'] { border-color: var(--koke); background: var(--koke); color: #fff; }
+  .filters button[aria-pressed='true'] span { color: #fff; }
 
-  .section-eyebrow {
-    font-family: var(--font-display);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-  }
+  .block-title { margin: 2rem 0 0.75rem; font-size: 1rem; color: var(--ishi-soft); }
+  .featured-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; list-style: none; }
 
-  .section-title {
-    font-size: var(--text-2xl);
-    margin-bottom: var(--space-5);
-  }
+  .participation { margin-top: 4.5rem; }
+  .participation ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; list-style: none; }
+  .participation li { position: relative; padding: 1.25rem 1.25rem 1.1rem; border-radius: 8px; background: var(--ai-pale); }
+  .participation h3 { font-size: 1.125rem; }
+  .participation h3 a { color: var(--ai); text-decoration: none; }
+  .participation h3 a::after { content: ''; position: absolute; inset: 0; }
+  .participation li:hover h3 a { text-decoration: underline; }
+  .participation li > p { font-size: 0.9375rem; line-height: 1.7; }
+  .participation .when { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--ishi-soft); }
 
-  .featured-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-5);
-  }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  @media (max-width: 768px) {
-    .featured-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .value-section {
-    margin-bottom: var(--space-6);
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-  }
-
-  .value-section h2 {
-    margin-bottom: var(--space-4);
-  }
-
-  .value-list {
-    list-style: decimal;
-    padding-left: 1.5rem;
-  }
-
-  .value-list li {
-    font-size: var(--text-base);
-    color: var(--color-body);
-    margin-bottom: var(--space-2);
-  }
-
-  .category-section {
-    margin-bottom: var(--space-6);
-  }
-
-  .category-section h2 {
-    margin-bottom: var(--space-4);
-    padding-bottom: var(--space-2);
-    border-bottom: 2px solid var(--color-accent);
-  }
-
-  .project-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+  @media (max-width: 760px) {
+    .hero { padding-bottom: 2.5rem; }
+    .who img { width: 60px; height: 60px; }
+    .who p > span { font-size: 0.8125rem; }
+    .filters button { padding-inline: 0.7rem; }
+    .featured-grid, .participation ul { grid-template-columns: minmax(0, 1fr); }
+    .participation { margin-top: 3.5rem; }
   }
 </style>

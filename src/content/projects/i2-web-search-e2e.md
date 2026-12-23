@@ -11,6 +11,9 @@ highlights:
   - "output-checker review完了"
 order: 5
 tier: "B"
+summary: "検索していなかった検索機能を、原因から直した"
+role: "原因分析・計画・実装・テスト"
+status: "実装済み（2026年6月時点）"
 ---
 
 ## 解決した課題

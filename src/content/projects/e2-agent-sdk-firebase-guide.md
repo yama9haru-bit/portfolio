@@ -4,14 +4,17 @@ category: "AIエンジニアリング基盤設計"
 date: "2026-06-24"
 techStack: ["TypeScript", "OpenAI Agents SDK", "Firebase"]
 description: "AIエージェント×クラウドDBの実装ガイド"
-clientValue: "AIエージェント×クラウドDBの実装ガイドを688行で書ける"
+clientValue: "AIエージェントとクラウドDBを組み合わせる実装を、用語から安全設計まで手引きにまとめられる"
 highlights:
   - "Agent SDKの用語集から実装まで網羅"
   - "Firebase Security Rulesの設計"
   - "2プロダクト短期実装のロードマップ"
-outcome: "688行の実装ガイド"
 order: 13
-tier: "A"
+tier: "B"
+summary: "用語から安全設計までをまとめた実装の手引き"
+role: "構成・執筆"
+status: "ガイドとして完成（2026年6月）"
+deliverable: "実装ガイド（688行）"
 ---
 
 ## 解決した課題
@@ -41,7 +44,7 @@ tier: "A"
 
 顧客との会話で効くポイントを意識し、技術的な正確さと分かりやすさを両立した構成にした。
 
-## 成果・効果
+## 成果物
 
 - 688行の実装ガイドとして、AIエージェント×クラウドDBの実装に必要な知識を網羅
 - Agent SDKの用語集から実装までを一貫して記載し、学習コストを削減

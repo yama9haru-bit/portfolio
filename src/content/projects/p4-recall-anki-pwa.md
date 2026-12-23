@@ -10,9 +10,12 @@ highlights:
   - "IndexedDBキャッシュとoperationId付きoutboxによるオフライン作成・編集・復習の自動再送"
   - ".apkg/.colpkg/CSV読込とD1正本・R2 Mediaの完全バックアップ/復元"
   - "Playwright E2Eで学習導線・オフライン・アクセシビリティを回帰保証"
-outcome: "個人用プロダクトとして実装・運用。Cloudflare互換Sites上でD1/R2を正本に配置"
-order: 26
-tier: "A"
+order: 4
+tier: "S"
+summary: "iPhoneとMacで、オフラインでも続けられる単語帳"
+role: "設計・実装・運用"
+status: "個人用として実装・運用（2026年8月時点）"
+linkNote: "個人用のため非公開。詳細は相談時に共有"
 ---
 
 ## 解決した課題

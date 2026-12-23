@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { projects, type Project } from '../src/data/projects';
-import { categorySlugs, categories, slugToCategory } from '../src/data/categories';
+import { getProjects } from '../src/data/projects';
+import { categorySlugs, categories, groups } from '../src/data/categories';
 
 const repoRoot = process.cwd();
 
@@ -40,43 +40,48 @@ describe('category slugs', () => {
     }
   });
 
-  it('slugToCategory should reverse-map all slugs back to categories', () => {
-    for (const [category, slug] of Object.entries(categorySlugs)) {
-      expect(slugToCategory[slug]).toBe(category);
-    }
+  it('keeps the published category URLs', () => {
+    expect(Object.values(categorySlugs).sort()).toEqual([
+      'ai-agent-infra',
+      'ai-business',
+      'ai-engineering',
+      'ai-product',
+      'ai-skills',
+      'content-automation',
+      'market-research',
+    ]);
+  });
+
+  it('puts every category in exactly one filter group', () => {
+    expect(groups.flatMap((g) => [...g.categories]).sort()).toEqual([...categories].sort());
   });
 });
 
 describe('project routing', () => {
-  it('should have 26 projects', () => {
-    expect(projects).toHaveLength(26);
-  });
-
-  it('all project IDs should be unique', () => {
-    const ids = projects.map((p: Project) => p.id.toLowerCase());
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it('all project IDs should be non-empty', () => {
-    for (const p of projects) {
-      expect(p.id.length).toBeGreaterThan(0);
-    }
-  });
-
-  it('all project categories should have a corresponding slug', () => {
-    for (const p of projects) {
-      expect(categorySlugs).toHaveProperty(p.category);
+  it('uses the slug as a base-aware URL', async () => {
+    for (const p of await getProjects()) {
+      expect(p.slug).toMatch(/^[a-z0-9-]+$/);
+      expect(p.url).toBe(`/portfolio/projects/${p.slug}/`);
     }
   });
 });
 
 describe('public source content', () => {
-  it('does not expose private company or client names in public pages/content', () => {
-    const files = [join(repoRoot, 'src/pages'), join(repoRoot, 'src/content')].flatMap(walkFiles);
+  const sources = ['src/pages', 'src/content', 'src/components', 'src/layouts', 'src/data'].flatMap((d) => walkFiles(join(repoRoot, d)));
 
-    for (const file of files) {
+  // 掲載してよい社名は RightTouch・Gaiax・プロモツール・Boost・choco（2026-12-23 本人承認）
+  it('does not contain phone numbers, credentials or quoted prices', () => {
+    for (const file of sources) {
       const content = readFileSync(file, 'utf8');
-      expect(content).not.toMatch(/RightTouch|プロモツール/);
+      expect(content, file).not.toMatch(/\b0\d{1,4}-\d{1,4}-\d{3,4}\b/);
+      expect(content, file).not.toMatch(/\b(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AIza[\w-]{30,}|xox[bp]-)/);
+      expect(content, file).not.toMatch(/\d+\s*[-–〜]\s*\d+\s*万円/);
+    }
+  });
+
+  it('does not use vague buzzwords in visible text', () => {
+    for (const file of sources) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/AI-native|AI-driven|AI-DX|business領域|倍速/);
     }
   });
 
@@ -89,7 +94,7 @@ describe('public source content', () => {
   });
 
   it('all internal links in components/layouts start with /portfolio', () => {
-    const files = [join(repoRoot, 'src/components'), join(repoRoot, 'src/layouts')]
+    const files = [join(repoRoot, 'src/components'), join(repoRoot, 'src/layouts'), join(repoRoot, 'src/pages')]
       .flatMap(walkFiles)
       .filter((f) => f.endsWith('.astro'));
     expect(files.length).toBeGreaterThan(0);

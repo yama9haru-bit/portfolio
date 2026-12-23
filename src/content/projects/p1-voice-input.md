@@ -12,6 +12,9 @@ highlights:
   - "macOS起動時に自動起動"
 order: 1
 tier: "B"
+summary: "Macの中だけで動く、日本語の音声入力アプリ"
+role: "企画・設計・実装・運用"
+status: "実装済み（2026年2月時点）"
 ---
 
 ## 解決した課題

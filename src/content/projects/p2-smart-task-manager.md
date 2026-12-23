@@ -11,6 +11,9 @@ highlights:
   - "SQLite3によるデータ永続化"
 order: 2
 tier: "B"
+summary: "写真の文字からタスクを取り出せる管理アプリ"
+role: "企画・設計・実装"
+status: "学習用のMVPとして実装（2025年12月時点）"
 ---
 
 ## 解決した課題

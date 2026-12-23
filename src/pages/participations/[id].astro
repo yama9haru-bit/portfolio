@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { CARD_SITE } from '../../data/profile';
 
 export async function getStaticPaths() {
   const entries = await getCollection('participations');
@@ -12,25 +13,29 @@ const { Content } = await entry.render();
 const data = entry.data;
 ---
 
-<Base title={`${data.title} — 参加実績 - Haruto Yamao`}>
-  <article class="participation-detail">
-    <a class="back-link" href="/portfolio/#participation">← 参加実績</a>
-    <p class="eyebrow">ハッカソン参加 · {data.period}</p>
-    <h1>{data.title}</h1>
-    <p class="description">{data.description}</p>
-    <div class="markdown-content"><Content /></div>
+<Base title={`${data.title}（参加実績）`} description={data.description} current="participation">
+  <article>
+    <a class="text-link" href="/portfolio/#participation">← 参加実績</a>
+    <p class="kind">ハッカソン参加<span>{data.period}</span></p>
+    <h1 class="page-title">{data.title}</h1>
+    <p class="lead">{data.description}</p>
+    <p class="tech">{data.techStack.join(' / ')}</p>
+    <div class="prose"><Content /></div>
+    <p class="after"><a class="text-link" href={CARD_SITE}>山尾陽飛について（名刺サイト）↗</a></p>
   </article>
 </Base>
 
 <style>
-  .participation-detail { max-width: 760px; margin: 0 auto; }
-  .back-link { display: inline-block; margin-bottom: var(--space-6); }
-  .eyebrow { color: var(--color-muted); font-size: var(--text-sm); margin-bottom: var(--space-2); }
-  h1 { font-size: var(--text-2xl); line-height: 1.4; margin-bottom: var(--space-5); }
-  .description { font-size: var(--text-lg); margin-bottom: var(--space-7); }
-  .markdown-content :global(h2) { margin: var(--space-6) 0 var(--space-3); }
-  .markdown-content :global(p) { margin-bottom: var(--space-4); }
-  .markdown-content :global(ul) { padding-left: 1.5rem; margin-bottom: var(--space-5); }
-  .markdown-content :global(li) { margin-bottom: var(--space-2); }
-  .markdown-content :global(a) { overflow-wrap: anywhere; }
+  article { max-width: 50rem; }
+  article a { color: var(--ai); }
+  .kind { display: inline-flex; gap: 0.75rem; margin: 0.25rem 0 0.75rem; padding: 0.15rem 0.7rem; border-radius: 6px; background: var(--ai-pale); font-size: 0.875rem; font-weight: 700; color: var(--ai); }
+  .kind span { font-weight: 400; }
+  article { display: flex; flex-direction: column; align-items: flex-start; }
+  .tech { margin-top: 0.75rem; }
+  .prose :global(h2) { margin: 2.75rem 0 0.75rem; font-size: 1.3125rem; }
+  .prose :global(p) { margin-bottom: 1rem; }
+  .prose :global(ul) { margin-bottom: 1rem; padding-left: 1.3rem; }
+  .prose :global(li) { margin-bottom: 0.5rem; }
+  .prose :global(a) { color: var(--ai); }
+  .after { width: 100%; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 </style>

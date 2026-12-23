@@ -1,51 +1,76 @@
 ---
 import Base from '../layouts/Base.astro';
+import Consult from '../components/Consult.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { getProjects } from '../data/projects';
 
 const services = [
-  '業務自動化パイプライン設計・構築（Square連携、経費精算、経営会議資料自動化等）',
-  'AIエージェント組み込み開発（OpenAI Agents SDK, MCP, Next.js）',
-  '競合調査・市場分析レポート作成',
-  'コンテンツ自動化（WordPress, Notion, SNS収集→HTML配信）',
-  'SaaS社内AI-DX（議事録インサイト抽出、リマインダーボット、業務フロー自動化等）',
-  'AI活用支援・コスト最適化相談',
-  'AI-native営業システム構築支援（企画立案→相談→受注までのプロセスをAIで自動化）',
+  {
+    title: '業務の自動化',
+    text: '手で繰り返している集計、転記、通知、会議のあとの整理を、確かめる所を残して自動にします。',
+    items: ['売上集計、経費精算、経営会議資料の準備', '会議録の要約とNotionへの蓄積、リマインダーなどの通知', '営業の企画書づくり・商談記録の整理'],
+    related: ['c8-minutes-multi-agent', 'b3-retail-dx-proposal'],
+  },
+  {
+    title: 'AIエージェントの組み込み',
+    text: 'AIエージェントを、製品や社内の道具の中で安全に使えるように組み込みます。',
+    items: ['OpenAI Agents SDK・MCP・Next.js を使った開発', '入力の検査、削除や外部への書き込みを止める仕組み', '利用量と費用の見える化、使うモデルの見直し'],
+    related: ['p3-agent-sdk-app', 'i5-agent-safety-guards'],
+  },
+  {
+    title: 'AI活用・記事/SNS自動化の支援',
+    text: '何から始めるかの相談から、記事やSNS投稿を続けてつくる仕組みまでを支援します。',
+    items: ['SNS投稿の生成・検査・承認の仕組み', 'WordPress・Notion を使った記事づくりの自動化', '競合・市場の調査と、導入するサービスの比較'],
+    related: ['c7-sns-pipeline', 'c2-wordpress-automation'],
+  },
 ];
+
+const projects = await getProjects();
+const pick = (slugs: string[]) =>
+  slugs.map((slug) => {
+    const found = projects.find((p) => p.slug === slug);
+    if (!found) throw new Error(`services.astro: 作品が見つからない: ${slug}`);
+    return found;
+  });
 ---
 
-<Base title="Services - Haruto Yamao">
-  <section class="services-section">
-    <h2>提供できるサービス</h2>
-    <ol>
-      {services.map((service) => (
-        <li>{service}</li>
-      ))}
-    </ol>
-  </section>
+<Base
+  title="できること"
+  description="山尾陽飛が引き受けられること。業務の自動化、AIエージェントの組み込み、AI活用・記事/SNS自動化の支援を、関連する実績と一緒に紹介しています。"
+  current="services"
+>
+  <h1 class="page-title">できること</h1>
+  <p class="lead">3つの領域で、提案から実装までを引き受けています。それぞれに、近い作品を2つずつ載せました。</p>
+
+  {services.map((s) => (
+    <section>
+      <div class="about">
+        <h2 class="section-title">{s.title}</h2>
+        <p>{s.text}</p>
+      </div>
+      <div class="detail">
+        <h3>頼めること</h3>
+        <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
+        <h3>関連する作品</h3>
+        <ProjectList projects={pick(s.related)} />
+      </div>
+    </section>
+  ))}
+
+  <Consult
+    heading="相談する"
+    text="何を頼めるかが決まっていなくても構いません。いま手間がかかっている作業を、そのまま書いて送ってください。"
+    subject="お仕事のご相談"
+  />
 </Base>
 
 <style>
-  .services-section {
-    margin-bottom: 3rem;
-  }
-
-  .services-section h2 {
-    font-size: 1.3rem;
-    color: var(--color-title);
-    font-weight: 700;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--color-accent);
-  }
-
-  ol {
-    list-style: decimal;
-    padding-left: 1.5rem;
-  }
-
-  li {
-    font-size: 1rem;
-    color: var(--color-body);
-    margin-bottom: 0.75rem;
-    line-height: 1.6;
-  }
+  section { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1rem 3rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line-strong); }
+  .about p { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--ishi-soft); }
+  .detail h3 { font-size: 0.9375rem; color: var(--koke); }
+  .detail > ul { margin: 0.4rem 0 1.5rem; padding-left: 1.2rem; }
+  .detail li { margin-top: 0.25rem; }
+  .detail h3 + :global(.project-list) { margin-top: 0.6rem; }
+  .detail :global(.project-list li) { margin-top: 0; }
+  @media (max-width: 860px) { section { grid-template-columns: minmax(0, 1fr); } }
 </style>

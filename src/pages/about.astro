@@ -1,188 +1,109 @@
 ---
 import Base from '../layouts/Base.astro';
+import Consult from '../components/Consult.astro';
+import { activities, affiliation, CARD_SITE, journey } from '../data/profile';
 
-const profile = [
-  { label: '名前', value: 'Haruto Yamao' },
-  { label: '所属', value: '京都大学 総合人間学部 2年' },
-  { label: 'コミュニティ', value: 'AHEAD（京大AI学生コミュニティ）代表（約20名）' },
-  {
-    label: 'インターン',
-    value:
-      'SaaS企業インターン（AIワークフロー自動化）— SaaS社内AI-DX担当（議事録インサイト抽出、リマインダーボット等の幅広い自動化を担当）',
-  },
-  { label: 'ストレングスファインダー', value: '活発性・自己確信・未来志向・着想・社交性' },
-  {
-    label: '営業活動',
-    value:
-      'AI-nativeに実施中。アイデア発掘から企画立案、顧客相談、受注までのプロセスをシステム化して運用中',
-  },
-];
+const sides = [
+  { id: 'learn', label: 'ともに学ぶ' },
+  { id: 'create', label: 'ともにつくる' },
+] as const;
 
 const skills = [
-  { field: 'AI/ML', skills: 'Whisper, EasyOCR, LLM API, RAG, Agent SDK, MCP' },
-  { field: 'プログラミング', skills: 'Python, TypeScript, JavaScript, Bash' },
-  { field: 'フレームワーク', skills: 'Next.js, Streamlit, Astro, Remotion' },
-  {
-    field: 'インフラ/ツール',
-    skills: 'Hermes Agent, Claude Code, Codex, Firebase, launchd, cron',
-  },
-  {
-    field: 'AI運用',
-    skills: 'Prompt Design, Skill Engineering, Context Management',
-  },
-  {
-    field: 'ビジネス',
-    skills: '市場調査, 競合分析, 業務分析, 提案書作成',
-  },
+  { field: 'AI', items: 'Whisper, EasyOCR, LLM API, RAG, Agent SDK, MCP' },
+  { field: '言語', items: 'Python, TypeScript, JavaScript, Bash' },
+  { field: 'フレームワーク', items: 'Next.js, Streamlit, Astro, Remotion' },
+  { field: '基盤・道具', items: 'Hermes Agent, Claude Code, Codex, Firebase, n8n, launchd, cron' },
+  { field: 'AIの運用', items: 'プロンプト設計、スキルの設計、文脈の管理' },
+  { field: '調査・提案', items: '市場調査、競合分析、業務分析、提案書作成' },
 ];
 ---
 
-<Base title="About - Haruto Yamao">
-  <section class="intro-section">
-    <h2 class="intro-name">Haruto Yamao / 山尾陽飛</h2>
-    <p class="intro-tagline">
-      AIエージェント・自動化を軸に、business領域含め幅広く手を動かすAI × Automation Engineer。
-      名刺代わりの詳しいプロフィールは<a href="https://portfolio-site-beta-pink-87.vercel.app" target="_blank" rel="noopener noreferrer">こちら</a>。
-    </p>
-  </section>
+<Base
+  title="プロフィール"
+  description="山尾陽飛（Haruto Yamao）。京都大学 総合人間学部で認知科学 × AI を学び、学生AI団体 AHEAD の代表を務める。企業のAI活用、AI受託、SNS運用、アプリ開発に取り組んでいる。"
+  current="about"
+>
+  <div class="who">
+    <img src="/portfolio/avatar.jpg" width="112" height="112" alt="山尾陽飛の顔写真" />
+    <div>
+      <h1 class="page-title">山尾 陽飛</h1>
+      <p class="en">Haruto Yamao</p>
+      <p>{affiliation.split(/(?<=／) /).map((t) => <span class="ph">{t} </span>)}</p>
+    </div>
+  </div>
+  <p class="lead">
+    京都大学で認知科学とAIを学びながら、企業のAI活用をともにつくっています。このページは、作品の背景になる所属と技術のまとめです。人柄や考え方は<a href={CARD_SITE}>名刺サイト ↗</a>に載せています。
+  </p>
 
-  <section class="profile-section">
-    <h2>プロフィール</h2>
-    <dl>
-      {profile.map((item) => (
-        <div class="profile-row">
-          <dt>{item.label}</dt>
-          <dd>{item.value}</dd>
+  <section aria-labelledby="now-title">
+    <h2 class="section-title" id="now-title">いま取り組んでいること</h2>
+    <div class="sides">
+      {sides.map((side) => (
+        <div class={side.id}>
+          <h3>{side.label}</h3>
+          <dl>
+            {activities.filter((a) => a.side === side.id).map((a) => (
+              <div><dt>{a.title}</dt><dd>{a.text}</dd></div>
+            ))}
+          </dl>
         </div>
       ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="skills-title">
+    <h2 class="section-title" id="skills-title">使っている技術</h2>
+    <dl class="table">
+      {skills.map((s) => <div><dt>{s.field}</dt><dd class="tech">{s.items}</dd></div>)}
     </dl>
   </section>
 
-  <section class="skills-section">
-    <h2>スキルマトリクス</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>分野</th>
-          <th>スキル</th>
-        </tr>
-      </thead>
-      <tbody>
-        {skills.map((row) => (
-          <tr>
-            <td class="skill-field">{row.field}</td>
-            <td class="skill-list">{row.skills}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+  <section aria-labelledby="journey-title">
+    <h2 class="section-title" id="journey-title">これまで</h2>
+    <dl class="table journey">
+      {journey.map((j) => <div><dt>{j.period}</dt><dd><strong>{j.title}</strong>{j.text}</dd></div>)}
+    </dl>
   </section>
+
+  <Consult heading="相談する" text="AI受託、業務の自動化、SNS運用、アプリ開発、学生AIコミュニティに関する相談や協業は、メールで受けています。" subject="ご相談" />
 </Base>
 
 <style>
-  .intro-section {
-    margin-bottom: 2.5rem;
-  }
+  .who { display: flex; align-items: center; gap: 1.5rem; }
+  .who img { border-radius: 50%; border: 1px solid var(--line); }
+  .who p { color: var(--ishi-soft); }
+  .ph { display: inline-block; margin-right: 0.3em; }
+  .en { font-family: var(--display); letter-spacing: 0.06em; line-height: 1.4; }
+  .lead { margin-top: 1.5rem; }
+  section { margin-top: 3.5rem; }
 
-  .intro-name {
-    font-size: 1.5rem;
-    color: var(--color-title);
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-  }
+  .sides { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; margin-top: 1rem; }
+  .sides > div { padding: 1.5rem; border-radius: 10px; }
+  .learn { background: var(--ai-pale); }
+  .create { background: var(--koke-pale); }
+  .sides h3 { font-size: 1rem; }
+  .learn dt { color: var(--ai); }
+  .create dt { color: var(--koke); }
+  .create dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+  .sides dl > div { margin-top: 1rem; }
+  .sides dt { font-weight: 700; line-height: 1.6; }
+  .sides dd { font-size: 0.9375rem; line-height: 1.75; }
 
-  .intro-tagline {
-    font-size: 0.95rem;
-    color: var(--color-body);
-    line-height: 1.6;
-  }
+  .table { margin-top: 1rem; border-top: 1px solid var(--line-strong); }
+  .table > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+  .table dt { color: var(--ishi-soft); font-size: 0.9375rem; }
+  .table .tech { font-size: 0.9375rem; line-height: 1.8; color: var(--ishi); }
+  .journey strong { display: block; }
+  .journey dd { font-size: 0.9375rem; color: var(--ishi-soft); }
+  .journey strong { color: var(--ishi); font-size: 1rem; }
 
-  .intro-tagline a {
-    color: var(--color-accent);
-    font-weight: 500;
-  }
-
-  .profile-section {
-    margin-bottom: 3rem;
-  }
-
-  .profile-section h2,
-  .skills-section h2 {
-    font-size: 1.3rem;
-    color: var(--color-title);
-    font-weight: 700;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--color-accent);
-  }
-
-  .profile-row {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-    align-items: baseline;
-  }
-
-  .profile-row dt {
-    font-weight: 700;
-    color: var(--color-title);
-    min-width: 140px;
-    flex-shrink: 0;
-    font-size: 0.95rem;
-  }
-
-  .profile-row dd {
-    color: var(--color-body);
-    font-size: 0.95rem;
-    line-height: 1.6;
-  }
-
-  .skills-section {
-    margin-bottom: 3rem;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  th,
-  td {
-    text-align: left;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--color-border);
-    font-size: 0.95rem;
-  }
-
-  th {
-    color: var(--color-title);
-    font-weight: 700;
-    background: var(--color-bg-elevated);
-  }
-
-  .skill-field {
-    color: var(--color-title);
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  .skill-list {
-    color: var(--color-body);
-  }
-
-  @media (max-width: 640px) {
-    .profile-row {
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .profile-row dt {
-      min-width: 0;
-    }
-
-    th,
-    td {
-      padding: 0.5rem 0.75rem;
-    }
+  @media (max-width: 760px) {
+    .who { gap: 1rem; }
+    .who img { width: 80px; height: 80px; }
+    .who p { font-size: 0.875rem; }
+    .sides, .create dl { grid-template-columns: minmax(0, 1fr); }
+    .sides > div { padding: 1.25rem 1.1rem; }
+    .table > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .table dt { font-size: 0.875rem; }
   }
 </style>

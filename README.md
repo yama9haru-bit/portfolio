@@ -1,20 +1,26 @@
-# Haruto Yamao - AI × Automation Engineer
+# 山尾陽飛の作品と技術
 
-京都大学総合人間学部在籍。AIエージェント基盤構築、業務自動化、プロダクト開発を横断するAIエンジニア。
+https://yama9haru-bit.github.io/portfolio/
 
-## 提供できる価値
-- 業務自動化パイプラインの設計・構築・運用
-- AIエージェントのプロダクト組み込み
-- 競合調査・市場分析によるDX戦略立案
-- コンテンツ生成・配信の全自動化
-- SaaS社内AI-DX（会議後タスク整理、通知ボット等）
-- AI-native営業システム（企画立案→相談→受注プロセスの可視化・運用）
+業務の自動化、AIエージェント、アプリの作品を、技術・設計・人が確かめる所まで含めて載せるサイト。Astro 4 で書き出し、GitHub Pages で公開している。人柄や経歴の入口は[名刺サイト](https://portfolio-site-beta-pink-87.vercel.app/)。
 
-## Categories
-- AIプロダクト開発
-- AIエージェント基盤構築
-- 競合調査・市場分析レポート
-- AIエンジニアリング基盤設計
-- AIスキル・ツール設計
-- コンテンツ自動化パイプライン
-- AI-driven ビジネス構築
+## 直す場所
+
+| 直すもの | 場所 |
+|---|---|
+| 作品の追加・変更 | `src/content/projects/*.md`（ここだけ。一覧・分野別・詳細・件数に反映される） |
+| 代表作の工程図 | `src/data/diagrams.ts` |
+| 所属・経歴・連絡先 | `src/data/profile.ts`（名刺サイトの `src/data/profile.ts` と一緒に直す） |
+| 絞り込みの分野 | `src/data/categories.ts` |
+| 色・書体 | `src/styles/global.css`（苔＝つくったもの、藍＝参加したもの。動きは入れない） |
+| 共有画像 | `scripts/og-portfolio.html` を 1200×630 で撮り、`public/og-portfolio.png` に置く |
+
+作品の件数を変えたら、名刺サイトの「全◯件」と `tests/projects.test.ts` の件数も直す。
+
+## 確かめる
+
+```sh
+npm run test
+npm run build
+npm run check:dist   # リンク切れ、ファイル名の露出、共有用の情報
+```
